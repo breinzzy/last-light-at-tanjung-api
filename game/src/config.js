@@ -1,11 +1,11 @@
 // LAST LIGHT AT TANJUNG API — campaign data: species, spots, times, gear, regulars.
 // Laras keeps the dawn auction stall at Tanjung Api harbour. The festival ferry
 // leaves after the seventh tide; she has 7 tides x 6 casts to fill the festival
-// order, keep six regulars fed, and log as many of the bay's 18 species as she can.
+// order, keep eight regulars fed, and log as many of the bay's 24 species as she can.
 
 export const CAMPAIGN = {
   title: 'LAST LIGHT AT TANJUNG API',
-  spec: '7 tides · 18 species · 6 regulars · 24 lures & gear · 1 dawn auction',
+  spec: '7 tides · 24 species · 8 regulars · 30 lures & gear · 1 dawn auction',
   tides: 7,
   castsPerTide: 6,
   festivalQuotaCoins: 1250,
@@ -52,6 +52,8 @@ export const SPECIES = [
   { id: 'catfish',    name: 'Whisker Catfish', spot: 'mangrove', hours: ['dusk', 'night'],                bite: 'pull',   kg: [1.2, 3.4],  price: 18,  fight: 0.65, body: 0x4e5a63, belly: 0xaebfc4, pattern: 'plain',   fin: 0x2e383e, whiskers: true },
   { id: 'goby',       name: 'Lantern Goby',    spot: 'mangrove', hours: ['night'],                        bite: 'nibble', kg: [0.1, 0.4],  price: 14,  fight: 0.2,  body: 0x3f6f8f, belly: 0xbfe3ff, pattern: 'glow',    fin: 0x9fd8ff },
   { id: 'snapper-juv',name: 'Mangrove Snapper',spot: 'mangrove', hours: ['dawn', 'dusk'],                 bite: 'tap',    kg: [0.8, 2.2],  price: 16,  fight: 0.55, body: 0xb85c48, belly: 0xf2c9a4, pattern: 'plain',   fin: 0x7e3a2c },
+  { id: 'mudcrab',    name: 'Mangrove Mud Crab', spot: 'mangrove', hours: ['dawn', 'afternoon', 'dusk'], bite: 'tap', kg: [0.5, 1.4], price: 17, fight: 0.5, body: 0x8c4a2f, belly: 0xe0b48c, pattern: 'spots', fin: 0x5d2f1c },
+  { id: 'halfbeak',   name: 'Silver Halfbeak', spot: 'mangrove', hours: ['morning', 'afternoon'], bite: 'nibble', kg: [0.2, 0.7], price: 10, fight: 0.3, body: 0xb8ccd4, belly: 0xf6f2e2, pattern: 'plain', fin: 0x4e6e7a, bill: true },
   { id: 'eel',        name: 'Ribbon Eel',      spot: 'mangrove', hours: ['night', 'dawn'],                bite: 'pull',   kg: [0.9, 2.6],  price: 22,  fight: 0.8,  body: 0x2e7d6b, belly: 0xa8e6cf, pattern: 'bands',   fin: 0xf2d16b, eel: true },
   // Reef Shelf
   { id: 'clown',      name: 'Ember Clownfish', spot: 'reef', hours: ['morning', 'noon'],                  bite: 'nibble', kg: [0.1, 0.3],  price: 9,   fight: 0.2,  body: 0xf2762e, belly: 0xffffff, pattern: 'bands',   fin: 0xd35400 },
@@ -59,6 +61,8 @@ export const SPECIES = [
   { id: 'grouper',    name: 'Coral Grouper',   spot: 'reef', hours: ['dawn', 'dusk', 'night'],            bite: 'pull',   kg: [2.5, 6.5],  price: 38,  fight: 0.9,  body: 0x9c5a3c, belly: 0xe8c39a, pattern: 'spots',   fin: 0x6e3d26 },
   { id: 'surgeon',    name: 'Blue Surgeonfish',spot: 'reef', hours: ['morning', 'afternoon'],             bite: 'tap',    kg: [0.5, 1.4],  price: 19,  fight: 0.5,  body: 0x2456c8, belly: 0x7fb2ff, pattern: 'plain',   fin: 0xf2d16b },
   { id: 'lionfish',   name: 'Lionfish',        spot: 'reef', hours: ['dusk', 'night'],                    bite: 'nibble', kg: [0.6, 1.8],  price: 30,  fight: 0.45, body: 0xe8e0d0, belly: 0xffffff, pattern: 'bands',   fin: 0x8e2f2f, spines: true },
+  { id: 'wrasse',     name: 'Harlequin Wrasse', spot: 'reef', hours: ['morning', 'noon', 'afternoon'], bite: 'tap', kg: [0.4, 1.2], price: 21, fight: 0.45, body: 0x7a3fae, belly: 0xf2d16b, pattern: 'bands', fin: 0x2ea8a0 },
+  { id: 'angelfish',  name: 'Emperor Angelfish', spot: 'reef', hours: ['dawn', 'morning', 'dusk'], bite: 'nibble', kg: [0.3, 0.9], price: 26, fight: 0.35, body: 0x1f3a8c, belly: 0xf6f2e2, pattern: 'bands', fin: 0xf2d16b },
   { id: 'trevally',   name: 'Golden Trevally', spot: 'reef', hours: ['dawn', 'morning', 'dusk'],          bite: 'pull',   kg: [2.0, 5.5],  price: 42,  fight: 1.0,  body: 0xd9a441, belly: 0xf7e3ae, pattern: 'plain',   fin: 0x9c721f },
   // Deep Channel
   { id: 'mackerel',   name: 'Spanish Mackerel',spot: 'deep', hours: ['dawn', 'morning', 'afternoon'],     bite: 'tap',    kg: [1.5, 4.5],  price: 34,  fight: 0.85, body: 0x7fa3b8, belly: 0xeaf4f8, pattern: 'spots',   fin: 0x33566b },
@@ -66,10 +70,12 @@ export const SPECIES = [
   { id: 'mahi',       name: 'Mahi-Mahi',       spot: 'deep', hours: ['noon', 'afternoon'],                bite: 'tap',    kg: [3, 9],      price: 58,  fight: 1.15, body: 0x3fae6a, belly: 0xf2d16b, pattern: 'spots',   fin: 0x1f7a8c },
   { id: 'sword',      name: 'Moon Swordfish',  spot: 'deep', hours: ['night'],                            bite: 'pull',   kg: [9, 24],     price: 140, fight: 1.9,  body: 0x3a3f6e, belly: 0xc9d2f2, pattern: 'plain',   fin: 0x23264a, bill: true },
   { id: 'barracuda',  name: 'Barracuda',       spot: 'deep', hours: ['dawn', 'noon', 'dusk'],             bite: 'tap',    kg: [2.5, 7],    price: 52,  fight: 1.2,  body: 0x9fb4ba, belly: 0xeef4f4, pattern: 'bands',   fin: 0x4a5d63 },
+  { id: 'sailfish',   name: 'Sailfish',        spot: 'deep', hours: ['dawn', 'afternoon', 'dusk'], bite: 'pull', kg: [8, 22], price: 125, fight: 1.8, body: 0x2b4a8c, belly: 0xd7e8f2, pattern: 'bands', fin: 0x7a3fae, bill: true },
+  { id: 'wahoo',      name: 'Wahoo',           spot: 'deep', hours: ['morning', 'noon', 'dusk'], bite: 'tap', kg: [4, 12], price: 72, fight: 1.3, body: 0x3f6f8f, belly: 0xeaf4f8, pattern: 'bands', fin: 0x1f3d4d },
   { id: 'oarfish',    name: 'Oarfish',         spot: 'deep', hours: ['night', 'dawn'],                    bite: 'pull',   kg: [5, 14],     price: 120, fight: 1.35, body: 0xc7d3dd, belly: 0xf4f8fa, pattern: 'bands',   fin: 0xd94f4f, eel: true },
 ];
 
-// 24 lures & gear. Drafted pick-1-of-3 between tides, or bought in the shop.
+// 30 lures & gear. Drafted pick-1-of-3 between tides, or bought in the shop.
 // Sets of two switch a bonus on — the build decision between tides.
 export const GEAR = [
   { id: 'shrimp',    name: 'Live Shrimp',      kind: 'bait',  set: 'Lantern', price: 12, desc: '+mangrove bite rate',        mods: { spotBoost: 'mangrove' } },
@@ -95,6 +101,12 @@ export const GEAR = [
   { id: 'line',      name: 'Braided Line',     kind: 'gear',  set: 'Harbour', price: 48, desc: 'tension cap +25',            mods: { tensionCap: 25 } },
   { id: 'knife',     name: 'Fillet Knife',     kind: 'gear',  set: 'Harbour', price: 26, desc: 'every fish sells +15%',      mods: { priceMult: 1.15 } },
   { id: 'ice',       name: 'Ice Box',          kind: 'gear',  set: 'Lantern', price: 33, desc: 'night catch sells +30%',     mods: { nightPrice: 1.3 } },
+  { id: 'sardine',   name: 'Sardine Strips',   kind: 'bait',  set: 'Deep',    price: 15, desc: '+wahoo & sailfish',          mods: { speciesBoost: ['wahoo', 'sailfish'] } },
+  { id: 'crabpot',   name: 'Crab Pot',         kind: 'gear',  set: 'Lantern', price: 24, desc: '+mud crab & catfish',        mods: { speciesBoost: ['mudcrab', 'catfish'] } },
+  { id: 'mirror',    name: 'Mirror Lure',      kind: 'lure',  set: 'Reef',    price: 29, desc: '+wrasse & angelfish',        mods: { speciesBoost: ['wrasse', 'angelfish'] } },
+  { id: 'kite',      name: 'Kite Rig',         kind: 'gear',  set: 'Deep',    price: 44, desc: 'big fish tire 20% faster',   mods: { drag: 0.8 } },
+  { id: 'scale',     name: 'Brass Scale',      kind: 'gear',  set: 'Harbour', price: 19, desc: 'every fish sells +8%',       mods: { priceMult: 1.08 } },
+  { id: 'headlamp',  name: 'Headlamp',         kind: 'gear',  set: 'Lantern', price: 27, desc: 'bite window 25% wider',      mods: { hookWindow: 1.25 } },
   { id: 'bell',      name: 'Rod Bell',         kind: 'gear',  set: 'Reef',    price: 13, desc: 'the bite rings before it pulls', mods: { bell: true } },
 ];
 
@@ -105,7 +117,7 @@ export const SET_BONUS = {
   Harbour: 'Harbour set: casts cost no time on a miss',
 };
 
-// Six regulars of the dawn auction. Each order is a named person, a species,
+// Eight regulars of the dawn auction. Each order is a named person, a species,
 // a count and a deadline tide — fill it and their story moves.
 export const REGULARS = [
   { id: 'bu-sari',   name: 'Bu Sari',   role: 'warung cook',        wants: 'snapper-juv', count: 2, byTide: 3, reward: 70,
@@ -123,6 +135,12 @@ export const REGULARS = [
   { id: 'nenek',     name: 'Nenek Ruk', role: 'net mender, 81',     wants: 'catfish',     count: 2, byTide: 6, reward: 80,
     ask: '“Whisker catfish, like your grandfather caught. Two, before the last tide.”',
     thanks: '“He would have pretended not to cry. So will I.”' },
+  { id: 'sinta',     name: 'Sinta',     role: 'schoolteacher',      wants: 'angelfish',   count: 2, byTide: 4, reward: 85,
+    ask: '“Two emperor angelfish for the classroom tank. The children drew them from memory.”',
+    thanks: '“Better than the drawings. Thirty children just gasped at once.”' },
+  { id: 'bimo',      name: 'Bimo',      role: 'ice seller',         wants: 'wahoo',       count: 1, byTide: 6, reward: 110,
+    ask: '“One wahoo, Laras. My ice melts, my pride does not. Before tide six.”',
+    thanks: '“Packed in my best ice. We split the festival stall fee, yes?”' },
   { id: 'aris',      name: 'Aris',      role: 'festival chef',      wants: 'tuna',        count: 1, byTide: 7, reward: 220,
     ask: '“One emberfin tuna for the festival table. The whole harbour will taste it.”',
     thanks: '“The harbour tasted it. Your name was on every plate.”' },

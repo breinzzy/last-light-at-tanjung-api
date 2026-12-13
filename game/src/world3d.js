@@ -61,8 +61,8 @@ export class World {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, 16 / 10, 0.1, 500);
-    this.camera.position.set(0, 6.6, 25);
-    this.camera.lookAt(0, 1.2, -14);
+    this.camera.position.set(0, 6.0, 23.2);
+    this.camera.lookAt(0, 1.7, -14);
     this.time = 0;
     this.phaseTarget = null;
     this.ripples = [];
@@ -140,6 +140,21 @@ export class World {
       this.scene.add(cloud);
       this.clouds.push(cloud);
     }
+    // stars, fading in as the light goes
+    const starPos = new Float32Array(420 * 3);
+    let sseed = 31;
+    const srand = () => { sseed = (sseed * 1103515245 + 12345) % 2147483648; return sseed / 2147483648; };
+    for (let i = 0; i < 420; i++) {
+      const a = (srand() - 0.5) * 2.2;
+      const e = 0.12 + srand() * 0.95;
+      starPos[i * 3] = Math.sin(a) * Math.cos(e) * 225;
+      starPos[i * 3 + 1] = Math.sin(e) * 225;
+      starPos[i * 3 + 2] = -Math.cos(a) * Math.cos(e) * 225;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    this.starMat = new THREE.PointsMaterial({ color: 0xfff6dd, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false });
+    this.scene.add(new THREE.Points(starGeo, this.starMat));
     // birds: two-wing silhouettes crossing the light
     const birdMat = new THREE.MeshBasicMaterial({ color: 0x1d2b3a, side: THREE.DoubleSide });
     for (let i = 0; i < 7; i++) {
@@ -179,6 +194,13 @@ export class World {
     glitter.rotation.z = 0.1;
     this.scene.add(glitter);
     this.glitter = glitter;
+    const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
+    for (let i = 0; i < 9; i++) {
+      const foam = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.72, 24), foamMat);
+      foam.rotation.x = -Math.PI / 2;
+      foam.position.set(-15 + i * 3.8, 0.22, 7.1);
+      this.scene.add(foam);
+    }
   }
 
   buildBackdrop() {
@@ -322,12 +344,12 @@ export class World {
     const sign = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.75, 0.18),
       [postMat, postMat, postMat, postMat,
        new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.8 }), postMat]);
-    sign.position.set(-4.15, 4.95, 10.4); sign.scale.setScalar(0.82);
+    sign.position.set(-3.3, 4.95, 10.4); sign.scale.setScalar(0.76);
     sign.rotation.y = 0.24;
     pier.add(sign);
     for (const dx of [-2.4, 2.4]) {
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 4.4, 7), postMat);
-      leg.position.set(-4.15 + dx * 0.82 * Math.cos(0.24), 2.2, 10.4 - dx * 0.82 * Math.sin(0.24));
+      leg.position.set(-3.3 + dx * 0.76 * Math.cos(0.24), 2.2, 10.4 - dx * 0.76 * Math.sin(0.24));
       pier.add(leg);
     }
     // crates, bucket, rope coil, lantern posts
@@ -354,7 +376,7 @@ export class World {
     rope.position.set(5.6, 1.5, 11.4);
     pier.add(rope);
     this.lanterns = [];
-    for (const x of [-13.5, 13.5]) {
+    for (const x of [-10.5, 10.5]) {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 4.6, 7), postMat);
       pole.position.set(x, 3.4, 8.6);
       pier.add(pole);
@@ -364,6 +386,80 @@ export class World {
       lamp.position.set(x, 5.85, 8.6);
       pier.add(lamp);
       this.lanterns.push(lamp);
+    }
+    // Laras's market stall, left of the sign: striped awning, counter, price board
+    const awningTex = canvasTexture(THREE, 256, 128, (x, w, h) => {
+      for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f2e3c2' : '#c8432b'; x.fillRect(i * w / 8, 0, w / 8, h); }
+    });
+    const stall = new THREE.Group();
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.15, 1.7),
+      new THREE.MeshStandardMaterial({ color: 0x7a4a2b, roughness: 0.9 }));
+    counter.position.y = 0.6;
+    stall.add(counter);
+    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.14, 2),
+      new THREE.MeshStandardMaterial({ color: 0xa4743f, roughness: 0.85 }));
+    counterTop.position.y = 1.24;
+    stall.add(counterTop);
+    for (const dx of [-2.15, 2.15]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 3.6, 7), postMat);
+      post.position.set(dx, 1.8, 0.75);
+      stall.add(post);
+    }
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.1, 2.7),
+      new THREE.MeshStandardMaterial({ map: awningTex, roughness: 0.9 }));
+    awning.position.set(0, 3.75, 0.15);
+    awning.rotation.x = 0.32;
+    stall.add(awning);
+    const priceTex = canvasTexture(THREE, 256, 192, (x, w, h) => {
+      x.fillStyle = '#173a4d'; x.fillRect(0, 0, w, h);
+      x.strokeStyle = '#f2a65a'; x.lineWidth = 6; x.strokeRect(8, 8, w - 16, h - 16);
+      x.fillStyle = '#fdf6e3'; x.textAlign = 'left';
+      x.font = 'bold 30px Georgia, serif'; x.fillText('TODAY', 26, 46);
+      x.font = '26px Georgia, serif'; x.fillStyle = '#f2c98a';
+      x.fillText('tuna    85c', 26, 92);
+      x.fillText('mahi    58c', 26, 130);
+      x.fillText('snapper 16c', 26, 168);
+    });
+    const priceBoard = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.0, 0.08),
+      [postMat, postMat, postMat, postMat,
+       new THREE.MeshStandardMaterial({ map: priceTex, roughness: 0.85 }), postMat]);
+    priceBoard.position.set(1.55, 2.05, 0.92);
+    priceBoard.rotation.y = 0.18;
+    stall.add(priceBoard);
+    // the day's fish hanging from the stall beam
+    const hangSpecs = [
+      { id: 'mackerel', body: 0x7fa3b8, belly: 0xeaf4f8, pattern: 'spots', fin: 0x33566b, fight: 0.85 },
+      { id: 'snapper-juv', body: 0xb85c48, belly: 0xf2c9a4, pattern: 'plain', fin: 0x7e3a2c, fight: 0.55 },
+      { id: 'parrot', body: 0x2ea8a0, belly: 0x9fe8d8, pattern: 'spots', fin: 0xf26d9d, fight: 0.6 },
+    ];
+    hangSpecs.forEach((sp, i) => {
+      const f = buildFish(THREE, sp, 1.15);
+      f.position.set(-1.7 + i * 0.95, 2.55, 0.8);
+      f.rotation.z = -1.85;
+      stall.add(f);
+    });
+    stall.position.set(-6.9, 1.36, 12.9);
+    stall.rotation.y = 0.34;
+    stall.scale.setScalar(0.92);
+    pier.add(stall);
+    // barrels by the crates
+    for (const [x, z] of [[7.9, 12.2], [8.75, 12.7], [-11.8, 12.4]]) {
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.46, 1.25, 13),
+        new THREE.MeshStandardMaterial({ color: 0x6e4a2b, roughness: 0.9 }));
+      barrel.position.set(x, 1.98, z);
+      pier.add(barrel);
+      const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.045, 6, 20), postMat);
+      hoop.rotation.x = Math.PI / 2;
+      hoop.position.set(x, 2.3, z);
+      pier.add(hoop);
+    }
+    // festival string lights sagging between the lantern poles
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
+    for (let i = 0; i <= 26; i++) {
+      const u = i / 26;
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), bulbMat);
+      bulb.position.set(-10.5 + u * 21, 5.85 - Math.sin(u * Math.PI) * 0.95, 8.6);
+      pier.add(bulb);
     }
     this.scene.add(pier);
   }
@@ -395,7 +491,7 @@ export class World {
       new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
     bun.position.set(0, 3.32, 0.22);
     laras.add(bun);
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.78, 0.42, 20),
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.4, 20),
       new THREE.MeshStandardMaterial({ color: 0xd9b96a, roughness: 0.95 }));
     hat.position.y = 3.38;
     hat.rotation.z = 0.08;
@@ -413,6 +509,7 @@ export class World {
     mkArm(V3(THREE, -0.36, 2.5, -0.1), V3(THREE, -0.95, 2.05, -0.85));
     mkArm(V3(THREE, 0.36, 2.5, -0.1), V3(THREE, -0.55, 1.8, -0.7));
     laras.position.set(3.6, 1.36, 9.8);
+    laras.scale.setScalar(1.06);
     laras.rotation.y = 0.55;
     this.scene.add(laras);
     this.laras = laras;
@@ -535,7 +632,8 @@ export class World {
     this.sun.intensity += ((night ? 0.55 : dusk ? 1.65 : 2.3) - this.sun.intensity) * k;
     this.hemi.intensity += ((night ? 0.42 : 0.8) - this.hemi.intensity) * k;
     this.lanternLight.intensity += ((night ? 36 : dusk ? 17 : 7) - this.lanternLight.intensity) * k;
-    this.glitter.material.opacity += ((night ? 0.05 : 0.17) - this.glitter.material.opacity) * k;
+    this.glitter.material.opacity += ((night ? 0.05 : 0.22) - this.glitter.material.opacity) * k;
+    if (this.starMat) this.starMat.opacity += (((night ? 0.95 : dusk ? 0.55 : 0)) - this.starMat.opacity) * k;
     const sunY = { dawn: 0.16, morning: 0.42, noon: 0.85, afternoon: 0.45, dusk: 0.13, night: 0.5 }[phase.id];
     const sunX = { dawn: -0.5, morning: -0.35, noon: -0.08, afternoon: 0.3, dusk: 0.52, night: 0.25 }[phase.id];
     this.skyUniforms.sunDir.value.lerp(V3(THREE, sunX, sunY, -1).normalize(), k);
@@ -688,7 +786,7 @@ export class World {
 
     const shift = view.cameraShift || 0;
     this.camera.position.x += ((shift) - this.camera.position.x) * Math.min(1, dt * 2);
-    this.camera.lookAt(this.camera.position.x * 0.55, 1.2, -14);
+    this.camera.lookAt(this.camera.position.x * 0.55, 1.7, -14);
     this.renderer.render(this.scene, this.camera);
   }
 }

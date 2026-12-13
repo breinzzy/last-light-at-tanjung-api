@@ -218,7 +218,7 @@ function renderDraft() {
   showOverlay(
     '<div class="card">' +
     `<h1>DAWN MARKET — TIDE ${s.tide} OF 7</h1>` +
-    `<div class="sub">Yesterday's catch sold. Festival order ${s.earned}/${CAMPAIGN.festivalQuotaCoins}c · purse ${s.coins}c · ${s.catchCount} fish counted · species ${Object.keys(s.speciesSeen).length}/18</div>` +
+    `<div class="sub">Yesterday's catch sold. Festival order ${s.earned}/${CAMPAIGN.festivalQuotaCoins}c · purse ${s.coins}c · ${s.catchCount} fish counted · species ${Object.keys(s.speciesSeen).length}/24</div>` +
     `<div class="dialog">${esc(regularDialog())}</div>` +
     '<h2>DRAFT ONE — PICK 1 OF 3 (SETS OF TWO SWITCH A BONUS ON)</h2>' +
     `<div class="draftRow">${cards}</div>` +
@@ -269,10 +269,10 @@ function showDebrief() {
     '<div class="statGrid">' +
     `<div>Festival order <b>${s.earned}/${CAMPAIGN.festivalQuotaCoins}c ${g.quotaMet ? '✓' : ''}</b></div>` +
     `<div>Fish counted <b>${s.catchCount}</b></div>` +
-    `<div>Species logged <b>${g.speciesCount}/18</b></div>` +
+    `<div>Species logged <b>${g.speciesCount}/24</b></div>` +
     `<div>Regulars fed <b>${g.ordersDone}/6</b></div>` +
     `<div>Best fish <b>${s.bestFish ? `${esc(s.bestFish.name)} ${s.bestFish.kg} kg` : '—'}</b></div>` +
-    `<div>Gear owned <b>${s.gear.length}/24</b></div>` +
+    `<div>Gear owned <b>${s.gear.length}/30</b></div>` +
     `<div>Missed bites <b>${s.missedBites}</b></div>` +
     `<div>Snapped lines <b>${s.snappedLines}</b></div>` +
     '</div></div>' +
@@ -534,7 +534,7 @@ if (shot) {
     play.fight = new FightSim(s, species, shot.kg, shot.distance);
     play.fight.tension = shot.tension;
     play.fight.mode = 'surge';
-    world.setHeroFish(species, 3.7);
+    world.setHeroFish(species, 4.7);
     reeling = false;
     view.tension = shot.tension;
     view.distance = shot.distance;

@@ -4,12 +4,12 @@
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/breinzzy/last-light-at-tanjung-api/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/breinzzy/last-light-at-tanjung-api/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
-**LAST LIGHT AT TANJUNG API — 7 tides, 18 species, 6 regulars, 24 lures & gear, 1 dawn auction.**
+**LAST LIGHT AT TANJUNG API — 7 tides, 24 species, 8 regulars, 30 lures & gear, 1 dawn auction.**
 
 Laras keeps the dawn auction stall at Tanjung Api harbour. The festival ferry
 leaves after the seventh tide, and she has seven tides of light — six casts a
 tide, dawn to night — to fill the 1,250-coin festival order, keep six named
-regulars fed, and log as many of the bay's 18 species as she can.
+regulars fed, and log as many of the bay's 24 species as she can.
 
 - **Spots and times matter:** Mangrove Mouth, Reef Shelf and Deep Channel each
   keep their own species, and every species keeps hours — dawn reef fish are

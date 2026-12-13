@@ -2,7 +2,7 @@
 // Left = catch log + what the day was worth. Right = spot, light, gear, orders.
 // Top = tide, clock, coins, catch count, festival quota. Bottom = rules + meters.
 
-import { CAMPAIGN, PHASES, REGULARS, SPOTS, SPECIES, gearById, speciesById, spotById } from './config.js';
+import { CAMPAIGN, GEAR, PHASES, REGULARS, SPOTS, SPECIES, gearById, speciesById, spotById } from './config.js';
 import { castsLeft, currentPhase, quotaPct } from './state.js';
 import { activeSets, modifiers } from './economy.js';
 import { SET_BONUS } from './config.js';
@@ -14,7 +14,7 @@ export function renderTop(s) {
   const phase = currentPhase(s);
   el('topbar').innerHTML =
     '<div class="brand"><div class="title">LAST LIGHT AT TANJUNG API</div>' +
-    '<div class="spec">7 tides · 18 species · 6 regulars · 24 lures &amp; gear · 1 dawn auction</div></div>' +
+    '<div class="spec">7 tides · 24 species · 8 regulars · 30 lures &amp; gear · 1 dawn auction</div></div>' +
     '<div class="topStats">' +
     `<span class="stat big">TIDE ${s.tide}/7</span>` +
     `<span class="stat">${phase.name} ${phase.clock}</span>` +
@@ -39,7 +39,7 @@ export function renderLog(s) {
     `<h2>CATCH LOG <span class="h2sub">${s.catchCount} counted</span></h2>` +
     (recent || '<div class="dim">Nothing landed yet. The stall is empty, the ferry is coming.</div>') +
     `<div class="dayWorth">This tide so far <b>${dayWorth}c</b> · all tides <b>${s.earned}c</b></div>` +
-    `<h3>SPECIES ${seen}/18</h3><div class="chips">${checklist}</div>` +
+    `<h3>SPECIES ${seen}/${SPECIES.length}</h3><div class="chips">${checklist}</div>` +
     (s.bestFish ? `<div class="best">Best: ${esc(s.bestFish.name)} ${s.bestFish.kg} kg (${s.bestFish.price}c)</div>` : '');
 }
 
@@ -66,8 +66,7 @@ export function renderRight(s, onSpot) {
     `<h2>SPOT &amp; LIGHT</h2><div class="spots">${spots}</div>` +
     `<div class="spotBlurb">${esc(spot.blurb)}</div>` +
     `<div class="clock">${clock}</div>` +
-    `<div class="phaseNote">${phase.name} ${phase.clock} — species keep hours.</div>` +
-    `<h3>GEAR ${s.gear.length}/24</h3><div class="gearChips">${gear}</div>${sets}` +
+    `<h3>GEAR ${s.gear.length}/${GEAR.length}</h3><div class="gearChips">${gear}</div>${sets}` +
     `<h3>REGULARS' ORDERS</h3>${orders}`;
   el('rightPanel').querySelectorAll('[data-spot]').forEach((btn) => {
     btn.addEventListener('click', () => onSpot(btn.dataset.spot));
