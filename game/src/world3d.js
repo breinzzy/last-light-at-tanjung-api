@@ -125,7 +125,8 @@ export class World {
           'void main(){ float h = clamp(vDir.y * 3.4 + 0.04, 0.0, 1.0);',
           ' vec3 col = mix(bottom, top, pow(h, 0.75));',
           ' float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);',
-          ' col += sunColor * (pow(s, 220.0) * 1.4 + pow(s, 10.0) * 0.35);',
+          ' col += sunColor * (pow(s, 90.0) * 1.5 + pow(s, 8.0) * 0.38);',
+          ' col += sunColor * 0.05 * sin(vDir.y * 60.0) * (1.0 - h);',
           ' gl_FragColor = vec4(col, 1.0); }',
         ].join('\n'),
       }));
@@ -194,6 +195,27 @@ export class World {
     glitter.rotation.z = 0.1;
     this.scene.add(glitter);
     this.glitter = glitter;
+    // whitecap specks scattered on the swell
+    const capPos = new Float32Array(700 * 3);
+    let cseed = 97;
+    const crand = () => { cseed = (cseed * 1103515245 + 12345) % 2147483648; return cseed / 2147483648; };
+    for (let i = 0; i < 700; i++) {
+      capPos[i * 3] = (crand() - 0.5) * 190;
+      capPos[i * 3 + 1] = 0.32 + crand() * 0.25;
+      capPos[i * 3 + 2] = 4 - crand() * 150;
+    }
+    const capGeo = new THREE.BufferGeometry();
+    capGeo.setAttribute('position', new THREE.BufferAttribute(capPos, 3));
+    this.capMat = new THREE.PointsMaterial({ color: 0xeaf6ff, size: 0.16, transparent: true, opacity: 0.5, depthWrite: false });
+    this.scene.add(new THREE.Points(capGeo, this.capMat));
+    // lantern light streaks on the water under the pier lamps
+    for (const lx of [-10.5, 10.5]) {
+      const streak = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 15),
+        new THREE.MeshBasicMaterial({ color: 0xffb36b, transparent: true, opacity: 0.16, depthWrite: false }));
+      streak.rotation.x = -Math.PI / 2;
+      streak.position.set(lx, 0.14, 0.5);
+      this.scene.add(streak);
+    }
     const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
     for (let i = 0; i < 9; i++) {
       const foam = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.72, 24), foamMat);
@@ -468,8 +490,17 @@ export class World {
     const THREE = this.THREE;
     const laras = new THREE.Group();
     const skin = new THREE.MeshStandardMaterial({ color: 0xb97a52, roughness: 0.75 });
+    const sarongTex = canvasTexture(THREE, 256, 256, (x, w, h) => {
+      x.fillStyle = '#1f7a8c'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#f2762e';
+      for (let r = 0; r < 4; r++) for (let cix = 0; cix < 4; cix++) {
+        x.save(); x.translate(32 + cix * 64, 32 + r * 64); x.rotate(Math.PI / 4);
+        x.fillRect(-13, -13, 26, 26); x.restore();
+      }
+      x.fillStyle = '#f2d16b'; x.fillRect(0, h - 26, w, 10);
+    });
     const sarong = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.5, 14),
-      new THREE.MeshStandardMaterial({ color: 0x1f7a8c, roughness: 0.85 }));
+      new THREE.MeshStandardMaterial({ map: sarongTex, roughness: 0.85 }));
     sarong.position.y = 0.85;
     sarong.castShadow = true;
     laras.add(sarong);
@@ -487,6 +518,22 @@ export class World {
     head.position.y = 3.05;
     head.castShadow = true;
     laras.add(head);
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 8, 20),
+      new THREE.MeshStandardMaterial({ color: 0xc8432b, roughness: 0.85 }));
+    scarf.rotation.x = Math.PI / 2 - 0.25;
+    scarf.position.y = 2.72;
+    laras.add(scarf);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 14),
+      new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
+    hair.scale.set(1, 1.05, 1);
+    hair.position.set(0, 3.12, 0.1);
+    laras.add(hair);
+    const faceMat = new THREE.MeshBasicMaterial({ color: 0x241a14 });
+    for (const dx of [-0.12, 0.12]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), faceMat);
+      eye.position.set(dx, 3.08, -0.31);
+      laras.add(eye);
+    }
     const bun = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10),
       new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
     bun.position.set(0, 3.32, 0.22);

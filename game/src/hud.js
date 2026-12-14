@@ -28,7 +28,7 @@ export function renderTop(s) {
 
 export function renderLog(s) {
   const seen = Object.keys(s.speciesSeen).length;
-  const recent = s.log.slice(0, 7).map((e) =>
+  const recent = s.log.slice(0, 6).map((e) =>
     `<div class="logRow"><span>${esc(e.name)}</span><span>${e.kg} kg · <b>${e.price}c</b></span></div>`).join('');
   const checklist = SPECIES.map((sp) => {
     const got = s.speciesSeen[sp.id];

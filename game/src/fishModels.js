@@ -10,13 +10,13 @@ export function speciesTexture(THREE, species) {
   const x = c.getContext('2d');
   const grad = x.createLinearGradient(0, 0, 0, 128);
   grad.addColorStop(0, hexCss(species.body));
-  grad.addColorStop(0.72, hexCss(species.body));
+  grad.addColorStop(0.55, hexCss(species.body));
   grad.addColorStop(1, hexCss(species.belly));
   x.fillStyle = grad;
   x.fillRect(0, 0, 256, 128);
   // scale arcs
-  x.strokeStyle = 'rgba(255,255,255,0.16)';
-  x.lineWidth = 1.4;
+  x.strokeStyle = 'rgba(255,255,255,0.34)';
+  x.lineWidth = 2;
   for (let row = 0; row < 7; row++) {
     for (let col = 0; col < 12; col++) {
       x.beginPath();
@@ -50,9 +50,16 @@ export function speciesTexture(THREE, species) {
       x.beginPath(); x.arc(24 + i * 26, 78 + Math.sin(i * 1.7) * 10, 4.5, 0, Math.PI * 2); x.fill();
     }
   }
-  // lateral line
-  x.strokeStyle = 'rgba(0,0,0,0.25)';
+  // gill plate arc near the head
+  x.strokeStyle = 'rgba(0,0,0,0.4)';
+  x.lineWidth = 4;
+  x.beginPath(); x.arc(196, 64, 46, -1.15, 1.15); x.stroke();
+  x.strokeStyle = 'rgba(255,255,255,0.35)';
   x.lineWidth = 2;
+  x.beginPath(); x.arc(202, 64, 46, -1.1, 1.1); x.stroke();
+  // lateral line
+  x.strokeStyle = 'rgba(255,220,150,0.55)';
+  x.lineWidth = 3;
   x.beginPath(); x.moveTo(0, 58); x.quadraticCurveTo(128, 48, 256, 58); x.stroke();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -68,9 +75,19 @@ function finMesh(THREE, color, w, h) {
   shape.quadraticCurveTo(w * 0.55, -h * 0.95, 0, 0);
   shape.closePath();
   const geo = new THREE.ShapeGeometry(shape);
+  const fc = document.createElement('canvas');
+  fc.width = 128; fc.height = 128;
+  const fx = fc.getContext('2d');
+  fx.fillStyle = hexCss(color); fx.fillRect(0, 0, 128, 128);
+  fx.strokeStyle = 'rgba(0,0,0,0.35)'; fx.lineWidth = 3;
+  for (let i = 0; i < 9; i++) { fx.beginPath(); fx.moveTo(0, 64); fx.lineTo(128, i * 16); fx.stroke(); }
+  fx.strokeStyle = 'rgba(255,255,255,0.3)'; fx.lineWidth = 1.5;
+  for (let i = 0; i < 9; i++) { fx.beginPath(); fx.moveTo(0, 66); fx.lineTo(128, i * 16 + 3); fx.stroke(); }
+  const finTex = new THREE.CanvasTexture(fc);
+  finTex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshStandardMaterial({
-    color, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.08,
-    transparent: true, opacity: 0.94,
+    map: finTex, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.08,
+    transparent: true, opacity: 0.96,
   });
   return new THREE.Mesh(geo, mat);
 }
@@ -125,7 +142,7 @@ export function buildFish(THREE, species, length = 1) {
   }
 
   // eyes
-  const eyeGeo = new THREE.SphereGeometry(length * 0.045, 12, 10);
+  const eyeGeo = new THREE.SphereGeometry(length * 0.055, 12, 10);
   const eyeMat = new THREE.MeshStandardMaterial({ color: 0x10151c, roughness: 0.2 });
   for (const sgn of [1, -1]) {
     const eye = new THREE.Mesh(eyeGeo, eyeMat);

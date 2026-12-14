@@ -11,7 +11,7 @@
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .panel { position: fixed; z-index: 5; background: rgba(9, 27, 40, 0.86);
+  .panel { position: fixed; z-index: 5; background: rgba(9, 27, 40, 0.8);
     border: 1px solid rgba(242, 166, 90, 0.55); border-radius: 12px;
     padding: 12px 14px; backdrop-filter: blur(3px); box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
   .panel h2 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif;
@@ -32,7 +32,7 @@
     background: rgba(255,255,255,0.16); border-radius: 5px; overflow: hidden; }
   .quotaBar span { display: block; height: 100%; background: linear-gradient(90deg, #f2762e, #ffd166); }
 
-  #logPanel { top: 92px; left: 10px; width: 262px; }
+  #logPanel { top: 92px; left: 10px; width: 240px; }
   .logRow { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px;
     padding: 3.5px 0; border-bottom: 1px dashed rgba(253,246,227,0.18); }
   .logRow b { color: #ffd166; }
@@ -45,7 +45,7 @@
   .chip.got { background: rgba(63,174,106,0.32); color: #d9ffe4; }
   .best { margin-top: 9px; font-size: 13.5px; color: #f2c98a; }
 
-  #rightPanel { top: 88px; right: 10px; width: 286px; padding: 9px 13px; }
+  #rightPanel { top: 88px; right: 10px; width: 266px; padding: 9px 12px; }
   .spots { display: flex; flex-direction: row; gap: 6px; }
   .spotBtn { flex: 1; text-align: center; cursor: pointer; border-radius: 9px; padding: 5px 11px;
     background: rgba(255,255,255,0.07); color: #fdf6e3; border: 1px solid rgba(159,216,232,0.35);
@@ -54,7 +54,7 @@
   .spotBtn span { font-size: 12px; color: #b9cdd6; }
   .spotBtn.active { background: rgba(242,118,46,0.3); border-color: #f2a65a; }
   .spotBtn:hover { background: rgba(242,166,90,0.28); }
-  .spotBlurb { font-size: 12px; color: #e8ddc4; margin: 5px 2px 0; line-height: 1.25; }
+  .spotBlurb { font-size: 11.5px; color: #e8ddc4; margin: 5px 2px 0; line-height: 1.25; }
   .clock { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
   .phaseDot { font-size: 11px; padding: 2.5px 7px; border-radius: 20px;
     background: rgba(255,255,255,0.09); color: #9db8c4; }
@@ -62,16 +62,16 @@
   .phaseDot.done { background: rgba(63,174,106,0.3); color: #d9ffe4; }
   .phaseNote { font-size: 12px; color: #b9cdd6; margin-top: 4px; line-height: 1.3; }
   .gearChips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .gearChip { font-size: 11.5px; padding: 2.5px 7px; border-radius: 20px;
+  .gearChip { font-size: 11px; padding: 2px 6px; border-radius: 20px;
     background: rgba(242,209,107,0.2); color: #ffe9b0; border: 1px solid rgba(242,209,107,0.4); }
   .setBonus { font-size: 11.5px; color: #9fe8d8; margin-top: 3px; line-height: 1.3; }
-  .order { font-size: 12.2px; padding: 1.9px 0; border-bottom: 1px dashed rgba(253,246,227,0.16); }
+  .order { font-size: 11.5px; padding: 1.6px 0; white-space: nowrap; } border-bottom: 1px dashed rgba(253,246,227,0.16); }
   .order .orderWant { color: #f2c98a; font-size: 13px; }
   .order.done { color: #9fe8b0; } .order.done .orderWant { color: #9fe8b0; }
   .order.failed { opacity: 0.5; text-decoration: line-through; }
 
   .setBonus { font-size: 10.8px; color: #9fe8d8; margin-top: 2px; line-height: 1.25; }
-  .orderWant { white-space: nowrap; font-size: 11.8px; }
+  .orderWant { white-space: nowrap; font-size: 11px; }
   #bottomBar { left: 10px; right: 10px; bottom: 10px; padding: 9px 16px 11px; }
   .rules { font-size: 13.5px; color: #e8ddc4; line-height: 1.4; }
   .rules b { color: #ffd166; }
