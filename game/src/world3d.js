@@ -486,10 +486,174 @@ export class World {
     this.scene.add(pier);
   }
 
+  // A person with human proportions: legs and feet, hips, tapered torso,
+  // shoulders, two-segment arms with elbows and hands, neck, head with a face.
+  // Facing -Z. Returns the group with userData joints for animation.
+  buildPerson(o) {
+    const THREE = this.THREE;
+    const g = new THREE.Group();
+    const skin = new THREE.MeshStandardMaterial({ color: o.skin, roughness: 0.72 });
+    const cloth = (c, rough = 0.88) => new THREE.MeshStandardMaterial({ color: c, roughness: rough });
+    const limb = (r1, r2, len, mat) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, 10), mat);
+      m.position.y = -len / 2;
+      const pivot = new THREE.Group();
+      pivot.add(m);
+      return pivot;
+    };
+    // legs: thigh + shin + foot, slight stance
+    const legs = [];
+    for (const sgn of [1, -1]) {
+      const hip = new THREE.Group();
+      hip.position.set(sgn * 0.16, 1.62, 0);
+      const thigh = limb(0.15, 0.12, 0.78, o.skirt ? skin : cloth(o.pants));
+      hip.add(thigh);
+      const knee = new THREE.Group();
+      knee.position.y = -0.78;
+      thigh.add(knee);
+      const shin = limb(0.11, 0.085, 0.72, skin);
+      knee.add(shin);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.09, 0.42), cloth(o.shoes || 0x4a3826));
+      foot.position.set(0, -0.76, -0.1);
+      shin.add(foot);
+      hip.rotation.z = sgn * 0.05;
+      hip.rotation.x = o.stance ? sgn * o.stance : 0;
+      g.add(hip);
+      legs.push({ hip, knee });
+    }
+    // skirt / sarong over the hips, or trousers block
+    if (o.skirt) {
+      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.52, 0.95, 16, 1, true),
+        o.skirtTex
+          ? new THREE.MeshStandardMaterial({ map: o.skirtTex, roughness: 0.88, side: THREE.DoubleSide })
+          : new THREE.MeshStandardMaterial({ color: o.skirt, roughness: 0.88, side: THREE.DoubleSide }));
+      skirt.position.y = 1.28;
+      g.add(skirt);
+    }
+    const hips = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), cloth(o.skirt || o.pants));
+    hips.scale.set(1.05, 0.72, 0.82);
+    hips.position.y = 1.68;
+    g.add(hips);
+    // torso group pivots at the waist so the whole upper body can lean
+    const torsoG = new THREE.Group();
+    torsoG.position.y = 1.72;
+    g.add(torsoG);
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.33, 0.42, 14), cloth(o.top));
+    waist.position.y = 0.2;
+    torsoG.add(waist);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 14), cloth(o.top));
+    chest.scale.set(1.12, 1.05, 0.78);
+    chest.position.y = 0.62;
+    torsoG.add(chest);
+    if (o.sash) {
+      const sash = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.075, 8, 22), cloth(o.sash));
+      sash.rotation.x = Math.PI / 2;
+      sash.scale.set(1, 0.82, 1);
+      sash.position.y = 0.08;
+      torsoG.add(sash);
+    }
+    if (o.scarf) {
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.1, 8, 20), cloth(o.scarf));
+      scarf.rotation.x = Math.PI / 2 - 0.3;
+      scarf.position.y = 0.98;
+      torsoG.add(scarf);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.55, 0.05), cloth(o.scarf));
+      tail.position.set(0.18, 0.68, -0.3);
+      tail.rotation.z = 0.15;
+      torsoG.add(tail);
+    }
+    // arms: shoulder pivot -> upper arm (sleeve) -> elbow -> forearm + hand
+    const arms = [];
+    for (const sgn of [1, -1]) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(sgn * 0.42, 0.88, 0);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), cloth(o.top));
+      shoulder.add(ball);
+      const upper = limb(0.115, 0.095, 0.58, cloth(o.top));
+      shoulder.add(upper);
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.58;
+      upper.add(elbow);
+      const fore = limb(0.09, 0.075, 0.52, skin);
+      elbow.add(fore);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), skin);
+      hand.scale.set(0.85, 1.15, 0.95);
+      hand.position.y = -0.58;
+      fore.add(hand);
+      torsoG.add(shoulder);
+      arms.push({ shoulder, elbow });
+    }
+    // neck + head with face, ears, hair
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.26, 10), skin);
+    neck.position.y = 1.06;
+    torsoG.add(neck);
+    const headG = new THREE.Group();
+    headG.position.y = 1.34;
+    torsoG.add(headG);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 22, 18), skin);
+    head.scale.set(0.92, 1.08, 0.98);
+    headG.add(head);
+    const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), skin);
+    jaw.scale.set(0.9, 0.8, 0.9);
+    jaw.position.set(0, -0.2, -0.05);
+    headG.add(jaw);
+    const dark = new THREE.MeshBasicMaterial({ color: 0x241a14 });
+    for (const sgn of [1, -1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.037, 10, 8), dark);
+      eye.position.set(sgn * 0.105, 0.04, -0.27);
+      headG.add(eye);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.02), dark);
+      brow.position.set(sgn * 0.105, 0.13, -0.28);
+      brow.rotation.z = -sgn * 0.15;
+      headG.add(brow);
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), skin);
+      ear.scale.set(0.45, 1, 0.7);
+      ear.position.set(sgn * 0.28, 0, 0);
+      headG.add(ear);
+    }
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 8), skin);
+    nose.rotation.x = -Math.PI / 2 - 0.25;
+    nose.position.set(0, -0.05, -0.31);
+    headG.add(nose);
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 6, 14, Math.PI), dark);
+    mouth.position.set(0, -0.16, -0.26);
+    mouth.rotation.z = Math.PI;
+    mouth.rotation.x = 0.25;
+    headG.add(mouth);
+    const hairMat = cloth(0x241a14, 0.92);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.315, 20, 16), hairMat);
+    hair.scale.set(0.95, 1.02, 1);
+    hair.position.set(0, 0.09, 0.07);
+    headG.add(hair);
+    if (o.bun) {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), hairMat);
+      bun.position.set(0, 0.3, 0.24);
+      headG.add(bun);
+    }
+    if (o.hat === 'straw') {
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.05, 22), cloth(0xd9b96a, 0.95));
+      brim.position.y = 0.24;
+      brim.rotation.z = 0.07;
+      headG.add(brim);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.3, 18), cloth(0xd9b96a, 0.95));
+      crown.position.y = 0.38;
+      crown.rotation.z = 0.07;
+      headG.add(crown);
+    } else if (o.hat === 'cap') {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), cloth(o.hatColor, 0.85));
+      cap.position.y = 0.12;
+      headG.add(cap);
+      const brim = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.34), cloth(o.hatColor, 0.85));
+      brim.position.set(0, 0.14, -0.42);
+      headG.add(brim);
+    }
+    g.userData = { torsoG, headG, arms, legs };
+    g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+    return g;
+  }
+
   buildFisher() {
     const THREE = this.THREE;
-    const laras = new THREE.Group();
-    const skin = new THREE.MeshStandardMaterial({ color: 0xb97a52, roughness: 0.75 });
     const sarongTex = canvasTexture(THREE, 256, 256, (x, w, h) => {
       x.fillStyle = '#1f7a8c'; x.fillRect(0, 0, w, h);
       x.fillStyle = '#f2762e';
@@ -499,126 +663,35 @@ export class World {
       }
       x.fillStyle = '#f2d16b'; x.fillRect(0, h - 26, w, 10);
     });
-    const sarong = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.5, 14),
-      new THREE.MeshStandardMaterial({ map: sarongTex, roughness: 0.85 }));
-    sarong.position.y = 0.85;
-    sarong.castShadow = true;
-    laras.add(sarong);
-    const sash = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.09, 8, 20),
-      new THREE.MeshStandardMaterial({ color: 0xf2762e, roughness: 0.8 }));
-    sash.rotation.x = Math.PI / 2;
-    sash.position.y = 1.62;
-    laras.add(sash);
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 1.05, 14),
-      new THREE.MeshStandardMaterial({ color: 0xf2e3c2, roughness: 0.85 }));
-    torso.position.y = 2.15;
-    torso.castShadow = true;
-    laras.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 14), skin);
-    head.position.y = 3.05;
-    head.castShadow = true;
-    laras.add(head);
-    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.11, 8, 20),
-      new THREE.MeshStandardMaterial({ color: 0xc8432b, roughness: 0.85 }));
-    scarf.rotation.x = Math.PI / 2 - 0.25;
-    scarf.position.y = 2.72;
-    laras.add(scarf);
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 14),
-      new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
-    hair.scale.set(1, 1.05, 1);
-    hair.position.set(0, 3.12, 0.1);
-    laras.add(hair);
-    const faceMat = new THREE.MeshBasicMaterial({ color: 0x241a14 });
-    for (const dx of [-0.12, 0.12]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), faceMat);
-      eye.position.set(dx, 3.08, -0.31);
-      laras.add(eye);
-    }
-    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
-    bun.position.set(0, 3.32, 0.22);
-    laras.add(bun);
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.7, 0.4, 20),
-      new THREE.MeshStandardMaterial({ color: 0xd9b96a, roughness: 0.95 }));
-    hat.position.y = 3.38;
-    hat.rotation.z = 0.08;
-    laras.add(hat);
-    // arms reaching forward-left to the rod grip
-    const armMat = skin;
-    const mkArm = (from, to) => {
-      const dir = to.clone().sub(from);
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, dir.length(), 8), armMat);
-      arm.position.copy(from.clone().add(to).multiplyScalar(0.5));
-      arm.quaternion.setFromUnitVectors(V3(THREE, 0, 1, 0), dir.normalize());
-      arm.castShadow = true;
-      laras.add(arm);
-    };
-    mkArm(V3(THREE, -0.36, 2.5, -0.1), V3(THREE, -0.95, 2.05, -0.85));
-    mkArm(V3(THREE, 0.36, 2.5, -0.1), V3(THREE, -0.55, 1.8, -0.7));
-    // the regulars, waiting at the stall — named people, not set dressing
-    const mkPerson = (x, z, ry, dress, top, skinTone, hatColor) => {
-      const g = new THREE.Group();
-      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.55, 1.35, 12),
-        new THREE.MeshStandardMaterial({ color: dress, roughness: 0.9 }));
-      skirt.position.y = 0.78;
-      g.add(skirt);
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 0.95, 12),
-        new THREE.MeshStandardMaterial({ color: top, roughness: 0.9 }));
-      torso.position.y = 1.95;
-      g.add(torso);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12),
-        new THREE.MeshStandardMaterial({ color: skinTone, roughness: 0.75 }));
-      head.position.y = 2.78;
-      g.add(head);
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12),
-        new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
-      hair.position.set(0, 2.86, 0.09);
-      g.add(hair);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x241a14 });
-      for (const dx of [-0.1, 0.1]) {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), eyeMat);
-        eye.position.set(dx, 2.8, -0.27);
-        g.add(eye);
-      }
-      if (hatColor) {
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.18, 14),
-          new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.85 }));
-        cap.position.y = 3.06;
-        g.add(cap);
-        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.34),
-          new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.85 }));
-        brim.position.set(0, 2.98, -0.38);
-        g.add(brim);
-      }
-      // arms: one raised cheering, one down
-      const armMat = new THREE.MeshStandardMaterial({ color: skinTone, roughness: 0.75 });
-      const mkArm = (from, to) => {
-        const dir = to.clone().sub(from);
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, dir.length(), 8), armMat);
-        arm.position.copy(from.clone().add(to).multiplyScalar(0.5));
-        arm.quaternion.setFromUnitVectors(V3(THREE, 0, 1, 0), dir.normalize());
-        g.add(arm);
-      };
-      mkArm(V3(THREE, -0.32, 2.3, -0.05), V3(THREE, -0.75, 3.15, -0.3));
-      mkArm(V3(THREE, 0.32, 2.3, -0.05), V3(THREE, 0.55, 1.55, -0.25));
-      g.position.set(x, 1.36, z);
-      g.rotation.y = ry;
-      g.scale.setScalar(0.96);
-      this.scene.add(g);
-      return g;
-    };
-    this.regulars = [
-      mkPerson(0.9, 11.6, 0.7, 0x2e7d4f, 0x3fae6a, 0xa86a44, null),   // Bu Sari
-      mkPerson(5.7, 11.9, -0.7, 0x3a4a63, 0xc8432b, 0xb97a52, 0xf2d16b), // Joko, cap
-      mkPerson(-1.7, 11.9, 1.0, 0x5d3a8c, 0x7a3fae, 0xd9a37e, null),  // Mei-Lin
-    ];
+    // Laras, braced against the pull: staggered stance, both hands on the rod
+    const laras = this.buildPerson({
+      skin: 0xb97a52, top: 0xf2e3c2, skirt: 0x1f7a8c, skirtTex: sarongTex,
+      sash: 0xf2762e, scarf: 0xc8432b, hat: 'straw', bun: true, stance: 0.16,
+    });
+    const la = laras.userData.arms;
+    la[0].shoulder.rotation.set(-1.15, 0, 0.55); la[0].elbow.rotation.x = -0.5;
+    la[1].shoulder.rotation.set(-1.35, 0, -0.35); la[1].elbow.rotation.x = -0.85;
+    laras.userData.legs[0].knee.rotation.x = 0.22;
+    laras.userData.legs[1].knee.rotation.x = 0.08;
     laras.position.set(3.6, 1.36, 9.8);
-    laras.scale.setScalar(1.06);
     laras.rotation.y = 0.55;
+    laras.scale.setScalar(1.02);
     this.scene.add(laras);
     this.laras = laras;
-    // rod grip in world space (where the rod chain starts)
     this.rodGrip = V3(THREE, 2.55, 3.45, 8.55);
+    // the regulars on the pier, cheering her on — named people, not set dressing
+    const buSari = this.buildPerson({ skin: 0xa86a44, top: 0x3fae6a, skirt: 0x2e7d4f, bun: true });
+    const meiLin = this.buildPerson({ skin: 0xd9a37e, top: 0x7a3fae, skirt: 0x5d3a8c, bun: true });
+    const joko = this.buildPerson({ skin: 0xb97a52, top: 0xc8432b, pants: 0x3a4a63, hat: 'cap', hatColor: 0xf2d16b });
+    buSari.position.set(0.9, 1.36, 11.6); buSari.rotation.y = 0.7;
+    meiLin.position.set(-1.7, 1.36, 11.9); meiLin.rotation.y = 1.0;
+    joko.position.set(5.7, 1.36, 11.9); joko.rotation.y = -0.7;
+    for (const [person, phase] of [[buSari, 0], [meiLin, 1.4], [joko, 2.8]]) {
+      person.scale.setScalar(0.97);
+      person.userData.phase = phase;
+      this.scene.add(person);
+    }
+    this.regulars = [buSari, meiLin, joko];
   }
 
   buildBobber() {
@@ -791,12 +864,32 @@ export class World {
       puff.position.y += dt * 0.35;
       if (puff.position.y > 52) { puff.position.set(-72, 34, -155); }
     }
+    const reel = Math.sin(t * 2.6) * (view.bend ? 0.5 + view.bend : 0.35);
     this.laras.position.y = 1.36 + Math.sin(t * 1.6) * 0.02;
     this.laras.rotation.z = (view.lean || 0) + Math.sin(t * 1.6) * 0.008;
-    if (this.regulars) this.regulars.forEach((g, i) => {
-      g.position.y = 1.36 + Math.abs(Math.sin(t * 2.2 + i * 1.4)) * 0.07;
-      g.rotation.z = Math.sin(t * 2.2 + i * 1.4) * 0.03;
-    });
+    const lu = this.laras.userData;
+    lu.torsoG.rotation.x = 0.14 + reel * 0.1;
+    lu.headG.rotation.x = -0.1 - reel * 0.06;
+    lu.arms[0].shoulder.rotation.x = -1.15 + reel * 0.16;
+    lu.arms[1].shoulder.rotation.x = -1.35 + reel * 0.2;
+    lu.arms[1].elbow.rotation.x = -0.85 - reel * 0.3;
+    if (this.regulars) for (const g of this.regulars) {
+      const ph = g.userData.phase;
+      const bounce = Math.abs(Math.sin(t * 3.1 + ph));
+      g.position.y = 1.36 + bounce * 0.09;
+      g.userData.torsoG.rotation.x = -0.06 + Math.sin(t * 3.1 + ph) * 0.05;
+      g.userData.headG.rotation.y = Math.sin(t * 1.7 + ph) * 0.22;
+      const wave = g.userData.arms[1];
+      wave.shoulder.rotation.z = -2.65 + Math.sin(t * 6.2 + ph) * 0.4;
+      wave.shoulder.rotation.x = -0.25;
+      wave.elbow.rotation.x = -0.35 + Math.sin(t * 6.2 + ph + 0.7) * 0.45;
+      const other = g.userData.arms[0];
+      other.shoulder.rotation.z = 0.35 + bounce * 0.25;
+      other.shoulder.rotation.x = -0.5 - bounce * 0.4;
+      other.elbow.rotation.x = -0.7;
+      g.userData.legs[0].knee.rotation.x = bounce * 0.3;
+      g.userData.legs[1].knee.rotation.x = (1 - bounce) * 0.3;
+    }
 
     // rod: quadratic bezier grip -> control (lifted, pulled by bend) -> tip target
     const grip = this.rodGrip;
