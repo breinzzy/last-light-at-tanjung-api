@@ -555,6 +555,63 @@ export class World {
     };
     mkArm(V3(THREE, -0.36, 2.5, -0.1), V3(THREE, -0.95, 2.05, -0.85));
     mkArm(V3(THREE, 0.36, 2.5, -0.1), V3(THREE, -0.55, 1.8, -0.7));
+    // the regulars, waiting at the stall — named people, not set dressing
+    const mkPerson = (x, z, ry, dress, top, skinTone, hatColor) => {
+      const g = new THREE.Group();
+      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.55, 1.35, 12),
+        new THREE.MeshStandardMaterial({ color: dress, roughness: 0.9 }));
+      skirt.position.y = 0.78;
+      g.add(skirt);
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 0.95, 12),
+        new THREE.MeshStandardMaterial({ color: top, roughness: 0.9 }));
+      torso.position.y = 1.95;
+      g.add(torso);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12),
+        new THREE.MeshStandardMaterial({ color: skinTone, roughness: 0.75 }));
+      head.position.y = 2.78;
+      g.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12),
+        new THREE.MeshStandardMaterial({ color: 0x241a14, roughness: 0.9 }));
+      hair.position.set(0, 2.86, 0.09);
+      g.add(hair);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x241a14 });
+      for (const dx of [-0.1, 0.1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), eyeMat);
+        eye.position.set(dx, 2.8, -0.27);
+        g.add(eye);
+      }
+      if (hatColor) {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.18, 14),
+          new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.85 }));
+        cap.position.y = 3.06;
+        g.add(cap);
+        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.34),
+          new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.85 }));
+        brim.position.set(0, 2.98, -0.38);
+        g.add(brim);
+      }
+      // arms: one raised cheering, one down
+      const armMat = new THREE.MeshStandardMaterial({ color: skinTone, roughness: 0.75 });
+      const mkArm = (from, to) => {
+        const dir = to.clone().sub(from);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, dir.length(), 8), armMat);
+        arm.position.copy(from.clone().add(to).multiplyScalar(0.5));
+        arm.quaternion.setFromUnitVectors(V3(THREE, 0, 1, 0), dir.normalize());
+        g.add(arm);
+      };
+      mkArm(V3(THREE, -0.32, 2.3, -0.05), V3(THREE, -0.75, 3.15, -0.3));
+      mkArm(V3(THREE, 0.32, 2.3, -0.05), V3(THREE, 0.55, 1.55, -0.25));
+      g.position.set(x, 1.36, z);
+      g.rotation.y = ry;
+      g.scale.setScalar(0.96);
+      this.scene.add(g);
+      return g;
+    };
+    this.regulars = [
+      mkPerson(0.9, 11.6, 0.7, 0x2e7d4f, 0x3fae6a, 0xa86a44, null),   // Bu Sari
+      mkPerson(5.7, 11.9, -0.7, 0x3a4a63, 0xc8432b, 0xb97a52, 0xf2d16b), // Joko, cap
+      mkPerson(-1.7, 11.9, 1.0, 0x5d3a8c, 0x7a3fae, 0xd9a37e, null),  // Mei-Lin
+    ];
     laras.position.set(3.6, 1.36, 9.8);
     laras.scale.setScalar(1.06);
     laras.rotation.y = 0.55;
@@ -736,6 +793,10 @@ export class World {
     }
     this.laras.position.y = 1.36 + Math.sin(t * 1.6) * 0.02;
     this.laras.rotation.z = (view.lean || 0) + Math.sin(t * 1.6) * 0.008;
+    if (this.regulars) this.regulars.forEach((g, i) => {
+      g.position.y = 1.36 + Math.abs(Math.sin(t * 2.2 + i * 1.4)) * 0.07;
+      g.rotation.z = Math.sin(t * 2.2 + i * 1.4) * 0.03;
+    });
 
     // rod: quadratic bezier grip -> control (lifted, pulled by bend) -> tip target
     const grip = this.rodGrip;

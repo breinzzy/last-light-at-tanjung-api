@@ -534,7 +534,7 @@ if (shot) {
     play.fight = new FightSim(s, species, shot.kg, shot.distance);
     play.fight.tension = shot.tension;
     play.fight.mode = 'surge';
-    world.setHeroFish(species, 4.7);
+    world.setHeroFish(species, 5.15);
     reeling = false;
     view.tension = shot.tension;
     view.distance = shot.distance;
